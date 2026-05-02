@@ -1,0 +1,117 @@
+{
+  "name": "Groq Chatbot Flow",
+  "description": "A simple chatbot flow using Groq LLM via LangFlow",
+  "nodes": [
+    {
+      "id": "ChatInput-1",
+      "type": "ChatInput",
+      "data": {
+        "node": {
+          "template": {
+            "input_value": {
+              "value": "",
+              "type": "str",
+              "display_name": "User Message"
+            }
+          },
+          "display_name": "Chat Input",
+          "description": "Receives the user message"
+        }
+      },
+      "position": { "x": 100, "y": 200 }
+    },
+    {
+      "id": "GroqModel-1",
+      "type": "GroqModel",
+      "data": {
+        "node": {
+          "template": {
+            "groq_api_key": {
+              "value": "",
+              "type": "str",
+              "display_name": "Groq API Key",
+              "password": true
+            },
+            "model_name": {
+              "value": "llama3-8b-8192",
+              "type": "str",
+              "display_name": "Model Name",
+              "options": [
+                "llama3-8b-8192",
+                "llama3-70b-8192",
+                "mixtral-8x7b-32768",
+                "gemma2-9b-it"
+              ]
+            },
+            "temperature": {
+              "value": 0.7,
+              "type": "float",
+              "display_name": "Temperature"
+            },
+            "system_message": {
+              "value": "You are a helpful, friendly AI assistant powered by Groq. Respond concisely and clearly.",
+              "type": "str",
+              "display_name": "System Message"
+            }
+          },
+          "display_name": "Groq LLM",
+          "description": "Groq-powered LLM for fast inference"
+        }
+      },
+      "position": { "x": 400, "y": 200 }
+    },
+    {
+      "id": "Memory-1",
+      "type": "ConversationBufferMemory",
+      "data": {
+        "node": {
+          "template": {
+            "memory_key": {
+              "value": "chat_history",
+              "type": "str",
+              "display_name": "Memory Key"
+            },
+            "return_messages": {
+              "value": true,
+              "type": "bool",
+              "display_name": "Return Messages"
+            }
+          },
+          "display_name": "Conversation Memory",
+          "description": "Stores conversation history"
+        }
+      },
+      "position": { "x": 400, "y": 380 }
+    },
+    {
+      "id": "ConversationChain-1",
+      "type": "ConversationChain",
+      "data": {
+        "node": {
+          "template": {},
+          "display_name": "Conversation Chain",
+          "description": "Chains LLM + Memory together"
+        }
+      },
+      "position": { "x": 700, "y": 280 }
+    },
+    {
+      "id": "ChatOutput-1",
+      "type": "ChatOutput",
+      "data": {
+        "node": {
+          "template": {},
+          "display_name": "Chat Output",
+          "description": "Returns the AI response"
+        }
+      },
+      "position": { "x": 1000, "y": 280 }
+    }
+  ],
+  "edges": [
+    { "source": "ChatInput-1", "target": "ConversationChain-1", "sourceHandle": "text", "targetHandle": "input_key" },
+    { "source": "GroqModel-1", "target": "ConversationChain-1", "sourceHandle": "model", "targetHandle": "llm" },
+    { "source": "Memory-1", "target": "ConversationChain-1", "sourceHandle": "memory", "targetHandle": "memory" },
+    { "source": "ConversationChain-1", "target": "ChatOutput-1", "sourceHandle": "text", "targetHandle": "input_value" }
+  ]
+}
